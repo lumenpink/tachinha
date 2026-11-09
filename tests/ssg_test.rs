@@ -136,6 +136,23 @@ fn test_detect_app_archetype_from_gostver() {
         tachinha::detect_app_archetype(root),
         tachinha::AppArchetype::Web
     );
+
+    // Testes de mutação: linhas malformadas, comentários e múltiplos campos
+    std::fs::write(
+        &gostver_path,
+        "# Comentário\nNAME=app\n\nAPP_TYPE='hybrid'\nVERSION=2.0\n",
+    )
+    .unwrap();
+    assert_eq!(
+        tachinha::detect_app_archetype(root),
+        tachinha::AppArchetype::Hybrid
+    );
+
+    std::fs::write(&gostver_path, "MALFORMED_LINE\nAPP_TYPE_OTHER=something\n").unwrap();
+    assert_eq!(
+        tachinha::detect_app_archetype(root),
+        tachinha::AppArchetype::Binary
+    );
 }
 
 #[test]
@@ -155,4 +172,12 @@ fn test_build_site_with_gostver_archetype() {
     let html = std::fs::read_to_string(out_dir.join("docs/intro.html")).unwrap();
     assert!(html.contains("data-archetype=\"manifesto\""));
     assert!(html.contains("theme-editorial"));
+
+    // Teste de mutação: cópia recursiva de assets
+    let assets_dir = root.join("assets");
+    std::fs::create_dir_all(&assets_dir).unwrap();
+    std::fs::write(assets_dir.join("style.css"), "body { color: red; }").unwrap();
+
+    let _ = tachinha::build_site(root, &out_dir).unwrap();
+    assert!(out_dir.join("assets/style.css").exists());
 }
