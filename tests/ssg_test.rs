@@ -110,3 +110,49 @@ fn test_archetype_themes_rendering() {
     assert_eq!(parsed_doc, AppArchetype::Manifesto);
     assert_eq!(parsed_doc.theme_class(), "theme-editorial");
 }
+
+#[test]
+fn test_detect_app_archetype_from_gostver() {
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path();
+
+    // Sem GOSTVER deve retornar Binary por padrão
+    assert_eq!(
+        tachinha::detect_app_archetype(root),
+        tachinha::AppArchetype::Binary
+    );
+
+    // Com GOSTVER contendo APP_TYPE="manifesto"
+    let gostver_path = root.join("GOSTVER");
+    std::fs::write(&gostver_path, "APP_TYPE=\"manifesto\"\nVERSION=\"1.0.0\"\n").unwrap();
+    assert_eq!(
+        tachinha::detect_app_archetype(root),
+        tachinha::AppArchetype::Manifesto
+    );
+
+    // Com GOSTVER contendo APP_TYPE=web
+    std::fs::write(&gostver_path, "APP_TYPE=web\n").unwrap();
+    assert_eq!(
+        tachinha::detect_app_archetype(root),
+        tachinha::AppArchetype::Web
+    );
+}
+
+#[test]
+fn test_build_site_with_gostver_archetype() {
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path();
+    let docs = root.join("docs");
+    std::fs::create_dir_all(&docs).unwrap();
+
+    std::fs::write(root.join("GOSTVER"), "APP_TYPE=\"manifesto\"\n").unwrap();
+    std::fs::write(docs.join("intro.md"), "# Manifesto\nTexto livre.").unwrap();
+
+    let out_dir = root.join("site");
+    let count = tachinha::build_site(root, &out_dir).unwrap();
+    assert_eq!(count, 1);
+
+    let html = std::fs::read_to_string(out_dir.join("docs/intro.html")).unwrap();
+    assert!(html.contains("data-archetype=\"manifesto\""));
+    assert!(html.contains("theme-editorial"));
+}
