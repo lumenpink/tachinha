@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **ci:** padronizar workflow ci.yml com container gost-ci-cross e robustez de teste (closes #6)
+
 ### Added
 - **joaju:** integração com motor de renderização joaju para blocos ricos (closes #5)
 - **gostver:** integração com metadados do GOSTVER e geração estática (closes #4)
