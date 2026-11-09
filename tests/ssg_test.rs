@@ -22,4 +22,11 @@ fn test_build_site_from_docs() {
     let count = tachinha::build_site(root, &out_dir).expect("build_site");
     assert!(count >= 1, "Pelo menos um documento deve ser compilado");
     assert!(out_dir.join("user/inicio.html").is_file() || out_dir.join("index.html").is_file());
+
+    // Teste de mutação: diretório vazio não deve emitir arquivos espúrios
+    let empty_dir = dir.path().join("empty_workspace");
+    fs::create_dir_all(&empty_dir).unwrap();
+    let empty_out = dir.path().join("empty_out");
+    let empty_count = tachinha::build_site(&empty_dir, &empty_out).expect("empty_build");
+    assert_eq!(empty_count, 0, "Diretório vazio não deve compilar documentos");
 }
