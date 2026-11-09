@@ -78,11 +78,13 @@ fn test_resolve_markdown_relative_links() {
 fn test_archetype_themes_rendering() {
     use tachinha::AppArchetype;
 
-    let binary_html = tachinha::render_page_for_archetype("App CLI", "<p>Binário</p>", AppArchetype::Binary);
+    let binary_html =
+        tachinha::render_page_for_archetype("App CLI", "<p>Binário</p>", AppArchetype::Binary);
     assert!(binary_html.contains("data-archetype=\"binary\""));
     assert!(binary_html.contains("theme-constructivist"));
 
-    let manifesto_html = tachinha::render_page_for_archetype("Norma GOST", "<p>Texto</p>", AppArchetype::Manifesto);
+    let manifesto_html =
+        tachinha::render_page_for_archetype("Norma GOST", "<p>Texto</p>", AppArchetype::Manifesto);
     assert!(manifesto_html.contains("data-archetype=\"manifesto\""));
     assert!(manifesto_html.contains("theme-editorial"));
 
@@ -90,7 +92,8 @@ fn test_archetype_themes_rendering() {
     assert!(web_html.contains("data-archetype=\"web\""));
     assert!(web_html.contains("theme-authorial"));
 
-    let hybrid_html = tachinha::render_page_for_archetype("Híbrido", "<p>Misto</p>", AppArchetype::Hybrid);
+    let hybrid_html =
+        tachinha::render_page_for_archetype("Híbrido", "<p>Misto</p>", AppArchetype::Hybrid);
     assert!(hybrid_html.contains("data-archetype=\"hybrid\""));
     assert!(hybrid_html.contains("theme-hybrid"));
 
