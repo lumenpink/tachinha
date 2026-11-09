@@ -18,6 +18,85 @@ pub fn compile_markdown(input: &str) -> String {
     html_output
 }
 
+/// Transpila links relativos Markdown (.md) para rotas HTTP limpas (.html)
+pub fn resolve_markdown_links(input: &str, current_route: &str) -> String {
+    let mut result = String::with_capacity(input.len());
+    let mut rest = input;
+
+    while let Some(start_bracket) = rest.find('[') {
+        result.push_str(&rest[..start_bracket]);
+        let after_bracket = &rest[start_bracket..];
+
+        if let Some(end_bracket) = after_bracket.find(']') {
+            let label = &after_bracket[1..end_bracket];
+            let after_label = &after_bracket[end_bracket + 1..];
+
+            if after_label.starts_with('(') {
+                if let Some(end_paren) = after_label.find(')') {
+                    let url = &after_label[1..end_paren];
+                    let resolved_url = resolve_single_url(url, current_route);
+                    result.push('[');
+                    result.push_str(label);
+                    result.push_str("](");
+                    result.push_str(&resolved_url);
+                    result.push(')');
+                    rest = &after_label[end_paren + 1..];
+                    continue;
+                }
+            }
+        }
+
+        result.push('[');
+        rest = &after_bracket[1..];
+    }
+    result.push_str(rest);
+    result
+}
+
+fn resolve_single_url(url: &str, current_route: &str) -> String {
+    // Preserva links externos e âncoras puras
+    if url.contains("://") || url.starts_with('#') || url.starts_with("mailto:") {
+        return url.to_string();
+    }
+
+    let (path_part, anchor_part) = match url.find('#') {
+        Some(idx) => (&url[..idx], &url[idx..]),
+        None => (url, ""),
+    };
+
+    if path_part.ends_with(".md") {
+        let base_no_ext = &path_part[..path_part.len() - 3];
+        if path_part == "SPEC.md" || path_part.ends_with("/SPEC.md") {
+            return format!("/spec.html{}", anchor_part);
+        }
+
+        if base_no_ext.starts_with('/') {
+            return format!("{}.html{}", base_no_ext, anchor_part);
+        }
+
+        if base_no_ext.starts_with("../") {
+            let clean = base_no_ext.trim_start_matches("../");
+            return format!("/{}.html{}", clean, anchor_part);
+        }
+
+        // Relativo à rota atual
+        let parent = Path::new(current_route).parent().and_then(|p| p.to_str()).unwrap_or("");
+        if parent.is_empty() {
+            format!("/{}.html{}", base_no_ext, anchor_part)
+        } else {
+            format!("/{}/{}.html{}", parent, base_no_ext, anchor_part)
+        }
+    } else {
+        url.to_string()
+    }
+}
+
+/// Resolve links relativos e compila o documento Markdown para HTML
+pub fn compile_document(input: &str, current_route: &str) -> String {
+    let resolved = resolve_markdown_links(input, current_route);
+    compile_markdown(&resolved)
+}
+
 /// Envolve o conteúdo HTML compilado em um template de página padrão
 pub fn render_page(title: &str, body_html: &str) -> String {
     format!(
@@ -59,7 +138,8 @@ pub fn build_site(root: &Path, out_dir: &Path) -> Result<usize, String> {
                         let _ = fs::create_dir_all(parent);
                     }
                     if let Ok(content) = fs::read_to_string(&file) {
-                        let body_html = compile_markdown(&content);
+                        let route_str = format!("{}/{}", target_rel, rel.display());
+                        let body_html = compile_document(&content, &route_str);
                         let title = file
                             .file_stem()
                             .and_then(|s| s.to_str())
@@ -78,7 +158,7 @@ pub fn build_site(root: &Path, out_dir: &Path) -> Result<usize, String> {
     let spec_path = root.join("SPEC.md");
     if spec_path.is_file() {
         if let Ok(content) = fs::read_to_string(&spec_path) {
-            let body_html = compile_markdown(&content);
+            let body_html = compile_document(&content, "spec");
             let full_page = render_page("Especificação", &body_html);
             let _ = fs::write(out_dir.join("spec.html"), full_page);
             count += 1;
