@@ -1,0 +1,25 @@
+use std::fs;
+use tempfile::tempdir;
+
+#[test]
+fn test_compile_markdown_to_html_basic() {
+    let md = "# Olá Mundo\n\nEste é o motor **Tachinha**.";
+    let html = tachinha::compile_markdown(md);
+    assert!(html.contains("<h1>Olá Mundo</h1>"));
+    assert!(html.contains("<strong>Tachinha</strong>"));
+}
+
+#[test]
+fn test_build_site_from_docs() {
+    let dir = tempdir().expect("tempdir");
+    let root = dir.path();
+
+    // Cria docs/user/inicio.md
+    fs::create_dir_all(root.join("docs/user")).unwrap();
+    fs::write(root.join("docs/user/inicio.md"), "# Guia do Usuário\n\nBem-vinda.").unwrap();
+
+    let out_dir = root.join("dist/site");
+    let count = tachinha::build_site(root, &out_dir).expect("build_site");
+    assert!(count >= 1, "Pelo menos um documento deve ser compilado");
+    assert!(out_dir.join("user/inicio.html").is_file() || out_dir.join("index.html").is_file());
+}
