@@ -138,6 +138,23 @@ pub fn compile_document(input: &str, current_route: &str) -> String {
     compile_markdown(&resolved)
 }
 
+/// Detecta o arquétipo canônico da aplicação inspecionando o arquivo GOSTVER na raiz
+pub fn detect_app_archetype(root: &Path) -> AppArchetype {
+    let gostver_path = root.join("GOSTVER");
+    if gostver_path.is_file() {
+        if let Ok(content) = fs::read_to_string(&gostver_path) {
+            for line in content.lines() {
+                let trimmed = line.trim();
+                if let Some(val) = trimmed.strip_prefix("APP_TYPE=") {
+                    let clean = val.trim_matches('"').trim_matches('\'').trim();
+                    return AppArchetype::from_str_loose(clean);
+                }
+            }
+        }
+    }
+    AppArchetype::Binary
+}
+
 /// Envolve o conteúdo HTML compilado em um template de página padrão com base no arquétipo
 pub fn render_page_for_archetype(title: &str, body_html: &str, archetype: AppArchetype) -> String {
     let archetype_str = archetype.as_str();
@@ -172,6 +189,7 @@ pub fn render_page(title: &str, body_html: &str) -> String {
 pub fn build_site(root: &Path, out_dir: &Path) -> Result<usize, String> {
     fs::create_dir_all(out_dir).map_err(|e| e.to_string())?;
     let mut count = 0;
+    let archetype = detect_app_archetype(root);
 
     let candidates = [("docs/user", "user"), ("docs/dev", "dev"), ("docs", "docs")];
 
@@ -192,7 +210,7 @@ pub fn build_site(root: &Path, out_dir: &Path) -> Result<usize, String> {
                             .file_stem()
                             .and_then(|s| s.to_str())
                             .unwrap_or("Documentação");
-                        let full_page = render_page(title, &body_html);
+                        let full_page = render_page_for_archetype(title, &body_html, archetype);
                         if fs::write(&out_file, full_page).is_ok() {
                             count += 1;
                         }
@@ -207,7 +225,7 @@ pub fn build_site(root: &Path, out_dir: &Path) -> Result<usize, String> {
     if spec_path.is_file() {
         if let Ok(content) = fs::read_to_string(&spec_path) {
             let body_html = compile_document(&content, "spec");
-            let full_page = render_page("Especificação", &body_html);
+            let full_page = render_page_for_archetype("Especificação", &body_html, archetype);
             let _ = fs::write(out_dir.join("spec.html"), full_page);
             count += 1;
         }
@@ -222,7 +240,32 @@ pub fn build_site(root: &Path, out_dir: &Path) -> Result<usize, String> {
         }
     }
 
+    // Copia pasta de ativos se existir em docs/assets ou assets
+    let assets_candidates = [root.join("docs/assets"), root.join("assets")];
+    for assets_src in &assets_candidates {
+        if assets_src.is_dir() {
+            let assets_dest = out_dir.join("assets");
+            let _ = fs::create_dir_all(&assets_dest);
+            copy_dir_recursive(assets_src, &assets_dest);
+        }
+    }
+
     Ok(count)
+}
+
+fn copy_dir_recursive(src: &Path, dst: &Path) {
+    if let Ok(entries) = fs::read_dir(src) {
+        for entry in entries.flatten() {
+            let p = entry.path();
+            let target = dst.join(entry.file_name());
+            if p.is_dir() {
+                let _ = fs::create_dir_all(&target);
+                copy_dir_recursive(&p, &target);
+            } else if p.is_file() {
+                let _ = fs::copy(&p, &target);
+            }
+        }
+    }
 }
 
 fn collect_markdown_files(dir: &Path) -> Vec<PathBuf> {
