@@ -192,4 +192,10 @@ fn test_compile_markdown_via_joaju_engine() {
         html.contains("joaju-academic-table"),
         "O HTML compilado deve conter tabela estilizada pelo motor Joaju"
     );
+
+    // Teste de mutação: fallback limpo quando JOAJU_BIN é inválido
+    std::env::set_var("JOAJU_BIN", "/caminho/inexistente/para/joaju_fake");
+    let fallback_html = tachinha::compile_markdown("# Fallback Semântico");
+    assert!(fallback_html.contains("<h1>Fallback Semântico</h1>"));
+    std::env::remove_var("JOAJU_BIN");
 }
