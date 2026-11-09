@@ -88,7 +88,22 @@ fn test_archetype_themes_rendering() {
 
     let web_html = tachinha::render_page_for_archetype("Webapp", "<p>App</p>", AppArchetype::Web);
     assert!(web_html.contains("data-archetype=\"web\""));
+    assert!(web_html.contains("theme-authorial"));
 
     let hybrid_html = tachinha::render_page_for_archetype("Híbrido", "<p>Misto</p>", AppArchetype::Hybrid);
     assert!(hybrid_html.contains("data-archetype=\"hybrid\""));
+    assert!(hybrid_html.contains("theme-hybrid"));
+
+    // Testes de mutação: fallback de arquétipo desconhecido para Binary
+    let parsed_unknown = AppArchetype::from_str_loose("unknown-app");
+    assert_eq!(parsed_unknown, AppArchetype::Binary);
+    assert_eq!(parsed_unknown.theme_class(), "theme-constructivist");
+
+    let parsed_web = AppArchetype::from_str_loose("  WEBAPP \n");
+    assert_eq!(parsed_web, AppArchetype::Web);
+    assert_eq!(parsed_web.theme_class(), "theme-authorial");
+
+    let parsed_doc = AppArchetype::from_str_loose("doc");
+    assert_eq!(parsed_doc, AppArchetype::Manifesto);
+    assert_eq!(parsed_doc.theme_class(), "theme-editorial");
 }
