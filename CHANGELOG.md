@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **gostver:** integração com metadados do GOSTVER e geração estática (closes #4)
 - **themes:** suporte a temas canônicos por arquétipo (binary, manifesto, web, hybrid) (closes #3)
 - **routes:** topologia de rotas para docs/user e docs/dev com resolucao de links (closes #2)
 - **init:** motor ssg tachinha baseado no parser markdown e cli build (closes #1)
