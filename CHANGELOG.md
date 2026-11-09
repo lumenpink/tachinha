@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **joaju:** integração com motor de renderização joaju para blocos ricos (closes #5)
 - **gostver:** integração com metadados do GOSTVER e geração estática (closes #4)
 - **themes:** suporte a temas canônicos por arquétipo (binary, manifesto, web, hybrid) (closes #3)
 - **routes:** topologia de rotas para docs/user e docs/dev com resolucao de links (closes #2)
