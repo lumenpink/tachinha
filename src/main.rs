@@ -37,7 +37,11 @@ fn main() {
             println!("★ [TACHINHA] Compilando site estático...");
             match tachinha::build_site(&input, &output) {
                 Ok(count) => {
-                    println!("✓ Sucesso: {} documento(s) compilado(s) em {}", count, output.display());
+                    println!(
+                        "✓ Sucesso: {} documento(s) compilado(s) em {}",
+                        count,
+                        output.display()
+                    );
                 }
                 Err(e) => {
                     eprintln!("✗ Erro de compilação: {}", e);

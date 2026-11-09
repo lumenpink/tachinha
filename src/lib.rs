@@ -46,11 +46,7 @@ pub fn build_site(root: &Path, out_dir: &Path) -> Result<usize, String> {
     fs::create_dir_all(out_dir).map_err(|e| e.to_string())?;
     let mut count = 0;
 
-    let candidates = [
-        ("docs/user", "user"),
-        ("docs/dev", "dev"),
-        ("docs", "docs"),
-    ];
+    let candidates = [("docs/user", "user"), ("docs/dev", "dev"), ("docs", "docs")];
 
     for (src_rel, target_rel) in &candidates {
         let src_path = root.join(src_rel);
@@ -108,7 +104,7 @@ fn collect_markdown_files(dir: &Path) -> Vec<PathBuf> {
             let p = entry.path();
             if p.is_dir() {
                 files.extend(collect_markdown_files(&p));
-            } else if p.is_file() && p.extension().map_or(false, |ext| ext == "md") {
+            } else if p.is_file() && p.extension().is_some_and(|ext| ext == "md") {
                 files.push(p);
             }
         }

@@ -16,7 +16,11 @@ fn test_build_site_from_docs() {
 
     // Cria docs/user/inicio.md
     fs::create_dir_all(root.join("docs/user")).unwrap();
-    fs::write(root.join("docs/user/inicio.md"), "# Guia do Usuário\n\nBem-vinda.").unwrap();
+    fs::write(
+        root.join("docs/user/inicio.md"),
+        "# Guia do Usuário\n\nBem-vinda.",
+    )
+    .unwrap();
 
     let out_dir = root.join("dist/site");
     let count = tachinha::build_site(root, &out_dir).expect("build_site");
@@ -28,5 +32,8 @@ fn test_build_site_from_docs() {
     fs::create_dir_all(&empty_dir).unwrap();
     let empty_out = dir.path().join("empty_out");
     let empty_count = tachinha::build_site(&empty_dir, &empty_out).expect("empty_build");
-    assert_eq!(empty_count, 0, "Diretório vazio não deve compilar documentos");
+    assert_eq!(
+        empty_count, 0,
+        "Diretório vazio não deve compilar documentos"
+    );
 }
