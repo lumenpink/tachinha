@@ -49,4 +49,10 @@ fn test_resolve_markdown_relative_links() {
     let html = tachinha::compile_document(md, "dev/internals");
     assert!(html.contains("href=\"/user/inicio.html\""));
     assert!(html.contains("href=\"/spec.html#secao\""));
+
+    // Teste de mutação: links não-markdown (ex: imagens, âncoras locais) não devem virar .html
+    let md_mut = "Veja a imagem ![Logo](assets/logo.png) e vá para [#intro](#intro).";
+    let resolved_mut = tachinha::resolve_markdown_links(md_mut, "user/guia");
+    assert!(resolved_mut.contains("(assets/logo.png)"), "Imagens não devem ser alteradas para html");
+    assert!(resolved_mut.contains("(#intro)"), "Âncoras puras devem ser preservadas");
 }
