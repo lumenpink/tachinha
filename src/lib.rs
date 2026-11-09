@@ -73,6 +73,12 @@ fn find_joaju_bin() -> Option<PathBuf> {
     None
 }
 
+/// Verifica se o binário do motor Joaju está disponível no ambiente
+#[must_use]
+pub fn is_joaju_available() -> bool {
+    find_joaju_bin().is_some()
+}
+
 /// Compila texto Markdown bruto para HTML semântico utilizando o motor Joaju
 pub fn compile_markdown(input: &str) -> String {
     if let Some(bin) = find_joaju_bin() {
