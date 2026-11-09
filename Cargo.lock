@@ -333,7 +333,7 @@ dependencies = [
 
 [[package]]
 name = "tachinha"
-version = "0.1.0-dev.4+20261109.1844137"
+version = "0.1.0-dev.9+20261109.75639d2"
 dependencies = [
  "clap",
  "pulldown-cmark",

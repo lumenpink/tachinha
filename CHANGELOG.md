@@ -8,5 +8,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **routes:** topologia de rotas para docs/user e docs/dev com resolucao de links (closes #2)
 - **init:** motor ssg tachinha baseado no parser markdown e cli build (closes #1)
 - Inicialização do repositório em conformidade com o padrão GOST.

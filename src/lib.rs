@@ -64,8 +64,7 @@ fn resolve_single_url(url: &str, current_route: &str) -> String {
         None => (url, ""),
     };
 
-    if path_part.ends_with(".md") {
-        let base_no_ext = &path_part[..path_part.len() - 3];
+    if let Some(base_no_ext) = path_part.strip_suffix(".md") {
         if path_part == "SPEC.md" || path_part.ends_with("/SPEC.md") {
             return format!("/spec.html{}", anchor_part);
         }
@@ -80,7 +79,10 @@ fn resolve_single_url(url: &str, current_route: &str) -> String {
         }
 
         // Relativo à rota atual
-        let parent = Path::new(current_route).parent().and_then(|p| p.to_str()).unwrap_or("");
+        let parent = Path::new(current_route)
+            .parent()
+            .and_then(|p| p.to_str())
+            .unwrap_or("");
         if parent.is_empty() {
             format!("/{}.html{}", base_no_ext, anchor_part)
         } else {
