@@ -1,6 +1,6 @@
 [package]
 name = "tachinha"
-version = "0.1.0-dev.6+20261109.1138048"
+version = "0.1.0-dev.7+20261109.33f653f"
 edition = "2021"
 authors = ["Lumen Pink <hi@lumen.pink>"]
 description = "Gerador de sites estáticos e landing pages padrão para aplicações Gosplan baseado no Joaju"

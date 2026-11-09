@@ -37,3 +37,16 @@ fn test_build_site_from_docs() {
         "Diretório vazio não deve compilar documentos"
     );
 }
+
+#[test]
+fn test_resolve_markdown_relative_links() {
+    let md = "Consulte o [Guia do Usuário](../user/inicio.md) e a [Norma](SPEC.md#secao) ou [Externo](https://gost.2lp.in).";
+    let resolved = tachinha::resolve_markdown_links(md, "dev/internals");
+    assert!(resolved.contains("/user/inicio.html"), "Link relativo user deve ser resolvido para rota web: got '{}'", resolved);
+    assert!(resolved.contains("/spec.html#secao"), "SPEC.md deve ser resolvido para /spec.html#secao: got '{}'", resolved);
+    assert!(resolved.contains("https://gost.2lp.in"), "Link externo deve ser preservado intacto");
+
+    let html = tachinha::compile_document(md, "dev/internals");
+    assert!(html.contains("href=\"/user/inicio.html\""));
+    assert!(html.contains("href=\"/spec.html#secao\""));
+}
