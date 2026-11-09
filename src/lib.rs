@@ -4,6 +4,45 @@ use pulldown_cmark::{html, Options, Parser};
 use std::fs;
 use std::path::{Path, PathBuf};
 
+/// Arquétipos canônicos de aplicação do ecossistema GOST
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum AppArchetype {
+    #[default]
+    Binary,
+    Manifesto,
+    Web,
+    Hybrid,
+}
+
+impl AppArchetype {
+    pub fn from_str_loose(s: &str) -> Self {
+        match s.trim().to_lowercase().as_str() {
+            "web" | "webapp" => Self::Web,
+            "hybrid" => Self::Hybrid,
+            "manifesto" | "doc" | "docs" => Self::Manifesto,
+            _ => Self::Binary,
+        }
+    }
+
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Binary => "binary",
+            Self::Manifesto => "manifesto",
+            Self::Web => "web",
+            Self::Hybrid => "hybrid",
+        }
+    }
+
+    pub fn theme_class(&self) -> &'static str {
+        match self {
+            Self::Binary => "theme-constructivist",
+            Self::Manifesto => "theme-editorial",
+            Self::Web => "theme-authorial",
+            Self::Hybrid => "theme-hybrid",
+        }
+    }
+}
+
 /// Compila texto Markdown bruto para HTML semântico
 pub fn compile_markdown(input: &str) -> String {
     let mut options = Options::empty();
@@ -99,18 +138,20 @@ pub fn compile_document(input: &str, current_route: &str) -> String {
     compile_markdown(&resolved)
 }
 
-/// Envolve o conteúdo HTML compilado em um template de página padrão
-pub fn render_page(title: &str, body_html: &str) -> String {
+/// Envolve o conteúdo HTML compilado em um template de página padrão com base no arquétipo
+pub fn render_page_for_archetype(title: &str, body_html: &str, archetype: AppArchetype) -> String {
+    let archetype_str = archetype.as_str();
+    let theme_class = archetype.theme_class();
     format!(
         r#"<!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-archetype="{archetype_str}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{title}</title>
     <link rel="stylesheet" href="/assets/style.css">
 </head>
-<body>
+<body class="{theme_class}">
     <main class="content">
 {body_html}
     </main>
@@ -120,6 +161,11 @@ pub fn render_page(title: &str, body_html: &str) -> String {
 </body>
 </html>"#
     )
+}
+
+/// Envolve o conteúdo HTML compilado em um template de página padrão
+pub fn render_page(title: &str, body_html: &str) -> String {
+    render_page_for_archetype(title, body_html, AppArchetype::Binary)
 }
 
 /// Compila todos os documentos de documentação para o diretório de saída
