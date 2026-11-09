@@ -181,3 +181,15 @@ fn test_build_site_with_gostver_archetype() {
     let _ = tachinha::build_site(root, &out_dir).unwrap();
     assert!(out_dir.join("assets/style.css").exists());
 }
+
+#[test]
+fn test_compile_markdown_via_joaju_engine() {
+    let md = "# Documento Joaju\n\n```table\ncol1,col2\nval1,val2\n```\n";
+    let html = tachinha::compile_markdown(md);
+
+    assert!(html.contains("<h1>Documento Joaju</h1>"));
+    assert!(
+        html.contains("joaju-academic-table"),
+        "O HTML compilado deve conter tabela estilizada pelo motor Joaju"
+    );
+}
