@@ -43,8 +43,62 @@ impl AppArchetype {
     }
 }
 
-/// Compila texto Markdown bruto para HTML semântico
+/// Localiza o binário do motor Joaju no ambiente
+fn find_joaju_bin() -> Option<PathBuf> {
+    if let Ok(path) = std::env::var("JOAJU_BIN") {
+        let p = PathBuf::from(path);
+        if p.is_file() {
+            return Some(p);
+        }
+    }
+    if let Ok(output) = std::process::Command::new("which").arg("joaju").output() {
+        if output.status.success() {
+            let s = String::from_utf8_lossy(&output.stdout).trim().to_string();
+            if !s.is_empty() {
+                return Some(PathBuf::from(s));
+            }
+        }
+    }
+    let candidates = [
+        "/home/lumen/.local/bin/joaju",
+        "/home/lumen/src/joaju/target/debug/joaju",
+        "/home/lumen/src/joaju/target/release/joaju",
+    ];
+    for c in &candidates {
+        let p = PathBuf::from(c);
+        if p.is_file() {
+            return Some(p);
+        }
+    }
+    None
+}
+
+/// Compila texto Markdown bruto para HTML semântico utilizando o motor Joaju
 pub fn compile_markdown(input: &str) -> String {
+    if let Some(bin) = find_joaju_bin() {
+        if let Ok(mut child) = std::process::Command::new(bin)
+            .arg("render-html")
+            .stdin(std::process::Stdio::piped())
+            .stdout(std::process::Stdio::piped())
+            .stderr(std::process::Stdio::null())
+            .spawn()
+        {
+            if let Some(mut stdin) = child.stdin.take() {
+                use std::io::Write;
+                let _ = stdin.write_all(input.as_bytes());
+            }
+            if let Ok(output) = child.wait_with_output() {
+                if output.status.success() {
+                    return String::from_utf8_lossy(&output.stdout).into_owned();
+                }
+            }
+        }
+    }
+
+    compile_markdown_fallback(input)
+}
+
+fn compile_markdown_fallback(input: &str) -> String {
     let mut options = Options::empty();
     options.insert(Options::ENABLE_TABLES);
     options.insert(Options::ENABLE_FOOTNOTES);
