@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- **ci:** atualizar KOLLONTAI-018 com bypass de CI e instalar hooks na esteira (closes #8)
 - **ci:** padronizar workflow ci.yml com container gost-ci-cross e robustez de teste (closes #6)
 
 ### Added
