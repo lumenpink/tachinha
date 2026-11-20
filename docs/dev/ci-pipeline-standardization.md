@@ -7,7 +7,7 @@ Corrigir e padronizar o pipeline de CI do Tachinha em `.forgejo/workflows/ci.yml
 1. **Pipeline de Automação (`.forgejo/workflows/ci.yml`):**
    - Substituição do arquivo com sintaxe e indentação inválidas `.forgejo/workflows/ci.yaml` por `.forgejo/workflows/ci.yml`.
    - Utilização do executor canônico `runs-on: ubuntu-latest`.
-   - Execução dentro da imagem soberana e padronizada `gambi.2lp.in/lumen/gost-ci-cross:latest`.
+   - Execução dentro da imagem autônoma e padronizada `gambi.2lp.in/lumen/gost-ci-cross:latest`.
    - Passos estritos de qualidade:
      - `cargo fmt -- --check`
      - `cargo clippy --all-targets -- -D warnings`

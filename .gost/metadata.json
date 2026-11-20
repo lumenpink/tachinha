@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0.0",
+  "slug": "tachinha",
+  "title": "Tachinha",
+  "site_type": "app",
+  "tagline": "Gerador de sites estáticos e landing pages padrão para aplicações Gosplan baseado no Joaju",
+  "summary": "Gerador de sites estáticos e landing pages padrão para aplicações Gosplan em Rust puro.",
+  "abstract": "O Tachinha é um gerador de landing pages e sites estáticos padronizados que consome os manifestos canônicos da norma GOST para compilar portais institucionais leves e rápidos.",
+  "tags": [
+    "tachinha",
+    "ssg",
+    "joaju",
+    "gost",
+    "rust",
+    "cli"
+  ],
+  "icon": "📌",
+  "theme": {
+    "bg_color": "#181825",
+    "accent_color": "#cba6f7"
+  }
+}
